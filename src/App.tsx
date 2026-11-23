@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { CyberHUD } from './components/CyberHUD';
 import { AudioVisualizer } from './components/AudioVisualizer';
 import { CodeEditorArena } from './components/CodeEditorArena';
-import { VirtualCyberKeyboard } from './components/VirtualCyberKeyboard';
 import { VictoryModal } from './components/VictoryModal';
 import { LevelSelectorModal } from './components/LevelSelectorModal';
 import { ChiptuneController } from './components/ChiptuneController';
@@ -41,14 +40,12 @@ export function App() {
 
   const currentLevel = levels.find((l) => l.id === currentLevelId) || levels[0];
 
-  // Subscribe to beat status changes
   useEffect(() => {
     return chiptunePlayer.subscribeBeatStatus((isBroken) => {
       setIsBeatBroken(isBroken);
     });
   }, []);
 
-  // Reset inputs when switching level
   const resetLevel = useCallback(() => {
     if (victoryTimeoutRef.current) {
       clearTimeout(victoryTimeoutRef.current);
@@ -90,7 +87,6 @@ export function App() {
     }
   };
 
-  // Toggle Mute
   const handleToggleMute = () => {
     const nextMuted = !isMuted;
     setIsMuted(nextMuted);
@@ -98,7 +94,6 @@ export function App() {
     speechAnnouncer.setEnabled(!nextMuted);
   };
 
-  // Helper: check if there is an error in current typed string
   const checkHasError = (input: string, target: string) => {
     for (let i = 0; i < input.length; i++) {
       if (input[i] !== target[i]) return true;
@@ -106,11 +101,9 @@ export function App() {
     return false;
   };
 
-  // Handle Keystrokes
   const handleKeyPress = (char: string) => {
     if (isVictoryModalOpen) return;
 
-    // Start timer & ensure synth is initialized
     const now = Date.now();
     let startTime = stats.startTime;
     if (!startTime) {
@@ -123,12 +116,10 @@ export function App() {
 
     const targetCode = currentLevel.code;
 
-    // If already typed full length and correct, do nothing
     if (userInput.length >= targetCode.length && !checkHasError(userInput, targetCode)) {
       return;
     }
 
-    // If an error already exists, require Backspace to fix it
     if (checkHasError(userInput, targetCode)) {
       synthEngine.playGlitchDistortion();
       setHasGlitch(true);
@@ -140,13 +131,11 @@ export function App() {
     const expectedChar = targetCode[currentIndex];
 
     if (char === expectedChar) {
-      // Correct keystroke!
       const newCombo = stats.combo + 1;
       chiptunePlayer.setCombo(newCombo);
       const multiplier = newCombo >= 20 ? 4 : newCombo >= 10 ? 2 : newCombo >= 5 ? 1.5 : 1;
       const scoreGain = Math.round(10 * multiplier);
 
-      // Play synchronized harmonic note
       const playedNote = synthEngine.playSyncedKeySound(currentIndex, newCombo, char);
       setLastNote(playedNote);
 
@@ -163,7 +152,6 @@ export function App() {
         startTime,
       }));
 
-      // Check level completion
       if (nextInput === targetCode) {
         synthEngine.playVictoryFanfare();
         speechAnnouncer.announceVictory();
@@ -172,7 +160,6 @@ export function App() {
           endTime: Date.now(),
         }));
 
-        // Unlock next level in current language track
         setLevels((prevLevels) =>
           prevLevels.map((lvl) =>
             lvl.id === currentLevelId + 1 ? { ...lvl, unlocked: true } : lvl
@@ -183,14 +170,11 @@ export function App() {
           clearTimeout(victoryTimeoutRef.current);
         }
 
-        // Delay opening victory modal (3.5 seconds) so player can comfortably inspect
-        // the terminal execution output, or advance immediately using the inline terminal buttons
         victoryTimeoutRef.current = setTimeout(() => {
           setIsVictoryModalOpen(true);
         }, 3500);
       }
     } else {
-      // Typo! "Don't Break the Beat"
       synthEngine.playGlitchDistortion();
       speechAnnouncer.announceBeatBroken();
       chiptunePlayer.setCombo(0);
@@ -198,7 +182,6 @@ export function App() {
       setHasGlitch(true);
       setTimeout(() => setHasGlitch(false), 250);
 
-      // Append incorrect character so user sees the mistake highlighted
       setUserInput(userInput + char);
 
       setStats((prev) => ({
@@ -213,20 +196,17 @@ export function App() {
     }
   };
 
-  // Handle Backspace
   const handleBackspace = () => {
     if (userInput.length > 0 && !isVictoryModalOpen) {
       const nextInput = userInput.slice(0, -1);
       setUserInput(nextInput);
 
-      // If the error was eliminated, resume the beat!
       if (!checkHasError(nextInput, currentLevel.code)) {
         chiptunePlayer.resumeBeat();
       }
     }
   };
 
-  // Find next level in current language
   const levelsInLanguage = levels.filter((l) => l.language === currentLanguage);
   const currentIdxInLang = levelsInLanguage.findIndex((l) => l.id === currentLevelId);
   const hasNextLevel = currentIdxInLang >= 0 && currentIdxInLang < levelsInLanguage.length - 1;
@@ -243,7 +223,6 @@ export function App() {
     }
   };
 
-  // First interaction audio initialization
   useEffect(() => {
     const handleFirstTouch = () => {
       synthEngine.init();
@@ -260,11 +239,10 @@ export function App() {
     };
   }, []);
 
-  const currentBpm = chiptunePlayer.getCurrentTrack().bpm;
+  const currentBpm = chiptunePlayer.getBpm();
 
   return (
     <div style={{ minHeight: '100vh', position: 'relative', padding: '16px 20px 40px' }}>
-      {/* Geometry Dash Parallax & Interactive Animated Background */}
       <GeometryDashBackground
         bpm={currentBpm}
         combo={stats.combo}
@@ -272,19 +250,15 @@ export function App() {
         hasGlitch={hasGlitch}
       />
 
-      {/* Dynamic Arcade Combo Animations & Shockwaves */}
-      <ComboEffectsOverlay
-        combo={stats.combo}
-        isBeatBroken={isBeatBroken}
-      />
+      {/* Ocultamos el banner de combo si se abre algún modal */}
+      {!isLevelSelectorOpen && !isVictoryModalOpen && (
+        <ComboEffectsOverlay combo={stats.combo} isBeatBroken={isBeatBroken} />
+      )}
 
-      {/* CRT Scanline & Ambient Filter Layers */}
       <div className="scanlines-overlay" />
       <div className="cyber-vignette" />
 
-      {/* Main Container */}
       <div style={{ maxWidth: '960px', margin: '0 auto', position: 'relative', zIndex: 10 }}>
-        {/* Cyber HUD Header with Logo & Slogan */}
         <CyberHUD
           currentLevel={currentLevel}
           stats={stats}
@@ -296,18 +270,12 @@ export function App() {
           onOpenLevelSelector={() => setIsLevelSelectorOpen(true)}
         />
 
-        {/* Chiptune Beat Controller & Beat Switcher */}
-        <ChiptuneController
-          lastNote={lastNote}
-          isBeatBroken={isBeatBroken}
-        />
+        <ChiptuneController lastNote={lastNote} isBeatBroken={isBeatBroken} />
 
-        {/* Real-time Oscilloscope & Spectrum Visualizer */}
         <div style={{ marginBottom: '16px' }}>
           <AudioVisualizer combo={stats.combo} hasError={hasGlitch || isBeatBroken} />
         </div>
 
-        {/* Coding Arena with Live Execution Output */}
         <CodeEditorArena
           currentLevel={currentLevel}
           userInput={userInput}
@@ -328,15 +296,6 @@ export function App() {
           }}
         />
 
-        {/* Virtual Keyboard & Quick Macros */}
-        <VirtualCyberKeyboard
-          language={currentLanguage}
-          onKeyClick={handleKeyPress}
-          onBackspace={handleBackspace}
-          onEnter={() => handleKeyPress('\n')}
-        />
-
-        {/* Level Selector Modal */}
         {isLevelSelectorOpen && (
           <LevelSelectorModal
             levels={levels}
@@ -348,7 +307,6 @@ export function App() {
           />
         )}
 
-        {/* Victory Screen */}
         {isVictoryModalOpen && (
           <VictoryModal
             level={currentLevel}

@@ -1,5 +1,17 @@
 import React, { useEffect, useRef } from 'react';
-import { Terminal, Sparkles, RefreshCw, Play, CheckCircle2, AlertTriangle, BookOpen, Cpu, ArrowRight, BarChart2, Lightbulb } from 'lucide-react';
+import {
+  Terminal,
+  Sparkles,
+  RefreshCw,
+  Play,
+  CheckCircle2,
+  AlertTriangle,
+  BookOpen,
+  Cpu,
+  ArrowRight,
+  BarChart2,
+  Lightbulb,
+} from 'lucide-react';
 import { Level } from '../types';
 
 interface CodeEditorArenaProps {
@@ -55,24 +67,26 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
 
     if (e.key === 'Tab') {
       e.preventDefault();
-      onKeyPress('    '); // 4 spaces
+      onKeyPress('    ');
       return;
     }
 
     const isAltGraph = typeof e.getModifierState === 'function' && e.getModifierState('AltGraph');
     const isCtrlBlocked = e.ctrlKey && !isAltGraph;
 
-    // Single character input - allow Option (altKey) on Mac for symbols like ¡, ¿, ~, etc.
     if (e.key.length === 1 && !isCtrlBlocked && !e.metaKey) {
       e.preventDefault();
       onKeyPress(e.key);
     }
   };
 
-  const isLevelFinished = isCompleted || (userInput.length >= targetCode.length && userInput === targetCode);
-  const progressPercent = Math.min(100, Math.round((Math.min(userInput.length, targetCode.length) / targetCode.length) * 100));
+  const isLevelFinished =
+    isCompleted || (userInput.length >= targetCode.length && userInput === targetCode);
+  const progressPercent = Math.min(
+    100,
+    Math.round((Math.min(userInput.length, targetCode.length) / targetCode.length) * 100)
+  );
 
-  // Render character tokens with syntax-like styling
   const renderCodeTokens = () => {
     const chars: React.ReactNode[] = [];
     const minLength = Math.max(userInput.length, targetCode.length);
@@ -93,7 +107,6 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
         charDisplay = '·';
       }
 
-      // Syntax-aware token coloring for pending code
       let basePendingColor = 'rgba(255, 255, 255, 0.4)';
       if (/[0-9]/.test(targetChar)) {
         basePendingColor = 'rgba(255, 215, 0, 0.5)';
@@ -175,16 +188,13 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
         flexDirection: 'column',
         marginBottom: '16px',
         overflow: 'hidden',
-        border: isBeatBroken
-          ? '1px solid #ff3366'
-          : '1px solid rgba(0, 240, 255, 0.4)',
+        border: isBeatBroken ? '1px solid #ff3366' : '1px solid rgba(0, 240, 255, 0.4)',
         boxShadow: isBeatBroken
           ? '0 0 20px rgba(255, 51, 102, 0.3)'
           : '0 0 20px rgba(0, 240, 255, 0.15)',
         transition: 'all 0.2s ease',
       }}
     >
-      {/* Invisible input to capture all key events */}
       <input
         ref={hiddenInputRef}
         type="text"
@@ -207,10 +217,10 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
           top: 0,
           left: 0,
         }}
-        aria-label="Editor de código"
+        aria-label="Code editor input"
       />
 
-      {/* Top IDE Window Header (macOS Terminal Style) */}
+      {/* Top IDE Window Header */}
       <div
         style={{
           display: 'flex',
@@ -221,7 +231,6 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
           borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
         }}
       >
-        {/* Terminal Window Dots + Language Badge */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#ff5f56', display: 'inline-block' }} />
@@ -257,7 +266,6 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
           </div>
         </div>
 
-        {/* Status Alerts & Reset */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           {isBeatBroken && (
             <span
@@ -275,7 +283,7 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
                 animation: 'pulse 1s infinite',
               }}
             >
-              <AlertTriangle size={13} /> BEAT BROKEN! PRESS BACKSPACE
+              <AlertTriangle size={13} /> RHYTHM INTERRUPTED — PRESS BACKSPACE
             </span>
           )}
 
@@ -303,7 +311,7 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
         </div>
       </div>
 
-      {/* Progress Bar Header */}
+      {/* Progress Bar */}
       <div style={{ width: '100%', height: '3px', background: 'rgba(255, 255, 255, 0.06)' }}>
         <div
           style={{
@@ -318,9 +326,9 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
         />
       </div>
 
-      {/* Main Body with Concept Box, English Spotlight and Code Editor */}
+      {/* Main Body: Purpose & Explanation + Code Editor + Console */}
       <div style={{ padding: '16px 20px' }}>
-        {/* Educational Concept Card */}
+        {/* Clear explanation in natural English of what this code is for */}
         <div
           style={{
             marginBottom: '14px',
@@ -334,18 +342,37 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
             gap: '6px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: tag.color, fontWeight: 700, fontSize: '0.8rem', fontFamily: 'var(--font-hud)' }}>
-            <BookOpen size={14} /> LEARN THE CONCEPT
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              color: tag.color,
+              fontWeight: 700,
+              fontSize: '0.8rem',
+              fontFamily: 'var(--font-hud)',
+            }}
+          >
+            <BookOpen size={14} /> WHAT THIS CODE DOES
           </div>
-          <div style={{ color: '#e2e8f0', lineHeight: '1.45' }}>
+          <div style={{ color: '#e2e8f0', lineHeight: '1.5' }}>
             {currentLevel.conceptTip}
           </div>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
+          <div
+            style={{
+              fontSize: '0.78rem',
+              color: 'var(--text-secondary)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              marginTop: '2px',
+            }}
+          >
             <Sparkles size={13} color="var(--neon-yellow)" />
-            <strong style={{ color: 'var(--neon-yellow)' }}>Key Syntax:</strong> {currentLevel.syntaxGuide}
+            <strong style={{ color: 'var(--neon-yellow)' }}>How it works:</strong>{' '}
+            {currentLevel.syntaxGuide}
           </div>
 
-          {/* English Level 6 Spotlight Box */}
           {currentLevel.englishSpotlight && (
             <div
               style={{
@@ -360,14 +387,27 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
                 gap: '4px',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#c084fc', fontWeight: 700, fontSize: '0.75rem', fontFamily: 'var(--font-hud)' }}>
-                <BookOpen size={13} color="#c084fc" /> ENGLISH LEVEL 6 SPOTLIGHT
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  color: '#c084fc',
+                  fontWeight: 700,
+                  fontSize: '0.75rem',
+                  fontFamily: 'var(--font-hud)',
+                }}
+              >
+                <BookOpen size={13} color="#c084fc" /> KEY EXPRESSIONS & USAGE
               </div>
               <div style={{ color: '#e2e8f0', fontSize: '0.78rem' }}>
-                <strong style={{ color: 'var(--neon-cyan)' }}>Target Vocabulary & Collocation:</strong> {currentLevel.englishSpotlight.vocab} — <em>"{currentLevel.englishSpotlight.collocation}"</em>
+                <strong style={{ color: 'var(--neon-cyan)' }}>Vocabulary in context:</strong>{' '}
+                {currentLevel.englishSpotlight.vocab} —{' '}
+                <em>"{currentLevel.englishSpotlight.collocation}"</em>
               </div>
               <div style={{ color: '#cbd5e1', fontSize: '0.75rem' }}>
-                <strong style={{ color: 'var(--neon-yellow)' }}>Grammar Focus:</strong> {currentLevel.englishSpotlight.grammarTip}
+                <strong style={{ color: 'var(--neon-yellow)' }}>Structure note:</strong>{' '}
+                {currentLevel.englishSpotlight.grammarTip}
               </div>
             </div>
           )}
@@ -390,7 +430,6 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
             boxShadow: isBeatBroken ? 'inset 0 0 15px rgba(255, 51, 102, 0.2)' : 'none',
           }}
         >
-          {/* Line Numbers */}
           <div
             style={{
               userSelect: 'none',
@@ -407,7 +446,6 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
             ))}
           </div>
 
-          {/* Code Content */}
           <div style={{ flex: 1 }}>{renderCodeTokens()}</div>
         </div>
 
@@ -416,7 +454,9 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
           style={{
             marginTop: '14px',
             background: 'rgba(2, 4, 8, 0.95)',
-            border: isLevelFinished ? '1px solid var(--neon-green)' : '1px solid rgba(0, 240, 255, 0.2)',
+            border: isLevelFinished
+              ? '1px solid var(--neon-green)'
+              : '1px solid rgba(0, 240, 255, 0.2)',
             borderRadius: '4px',
             padding: '14px 18px',
             fontFamily: 'var(--font-mono)',
@@ -435,18 +475,40 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
               paddingBottom: '8px',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', fontSize: '0.75rem', fontFamily: 'var(--font-hud)' }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                color: 'var(--text-secondary)',
+                fontSize: '0.75rem',
+                fontFamily: 'var(--font-hud)',
+              }}
+            >
               <Play size={13} color={isLevelFinished ? 'var(--neon-green)' : 'var(--neon-cyan)'} />
-              TERMINAL // LIVE COMPILER OUTPUT
+              TERMINAL // LIVE OUTPUT
             </div>
-            <div style={{ fontSize: '0.72rem', color: isLevelFinished ? 'var(--neon-green)' : 'var(--text-muted)' }}>
+            <div
+              style={{
+                fontSize: '0.72rem',
+                color: isLevelFinished ? 'var(--neon-green)' : 'var(--text-muted)',
+              }}
+            >
               {isLevelFinished ? (
-                <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: 'var(--neon-green)', fontWeight: 600 }}>
-                  <CheckCircle2 size={13} /> BUILD SUCCEEDED (0 ERRORS)
+                <span
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    color: 'var(--neon-green)',
+                    fontWeight: 600,
+                  }}
+                >
+                  <CheckCircle2 size={13} /> EXECUTED SUCCESSFULLY (0 ERRORS)
                 </span>
               ) : (
                 <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                  <Cpu size={13} /> WAITING FOR EXECUTION...
+                  <Cpu size={13} /> READY TO RUN...
                 </span>
               )}
             </div>
@@ -454,7 +516,6 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
 
           {isLevelFinished ? (
             <div>
-              {/* Command and Output */}
               <div
                 style={{
                   background: 'rgba(0, 0, 0, 0.65)',
@@ -464,7 +525,16 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
                   marginBottom: '12px',
                 }}
               >
-                <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <div
+                  style={{
+                    color: 'var(--text-muted)',
+                    fontSize: '0.8rem',
+                    marginBottom: '6px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
                   <span style={{ color: 'var(--neon-cyan)' }}>$</span>
                   <span>
                     {currentLevel.language === 'python'
@@ -474,12 +544,18 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
                       : 'gcc program.c -o prog && ./prog'}
                   </span>
                 </div>
-                <div style={{ color: 'var(--neon-green)', fontSize: '1.05rem', fontWeight: 600, letterSpacing: '0.5px' }}>
+                <div
+                  style={{
+                    color: 'var(--neon-green)',
+                    fontSize: '1.05rem',
+                    fontWeight: 600,
+                    letterSpacing: '0.5px',
+                  }}
+                >
                   {currentLevel.expectedOutput}
                 </div>
               </div>
 
-              {/* Educational Explanation Box */}
               <div
                 style={{
                   background: 'rgba(0, 240, 255, 0.05)',
@@ -492,13 +568,23 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
                   color: '#cbd5e1',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--neon-cyan)', fontWeight: 700, marginBottom: '4px', fontFamily: 'var(--font-hud)', fontSize: '0.75rem' }}>
-                  <Lightbulb size={14} color="var(--neon-cyan)" /> WHAT JUST HAPPENED IN YOUR CODE?
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    color: 'var(--neon-cyan)',
+                    fontWeight: 700,
+                    marginBottom: '4px',
+                    fontFamily: 'var(--font-hud)',
+                    fontSize: '0.75rem',
+                  }}
+                >
+                  <Lightbulb size={14} color="var(--neon-cyan)" /> WHY THIS MATTERS
                 </div>
                 <div>{currentLevel.conceptTip}</div>
               </div>
 
-              {/* Action Buttons */}
               <div
                 style={{
                   display: 'flex',
@@ -530,7 +616,7 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
                       transition: 'all 0.15s ease',
                     }}
                   >
-                    NEXT LEVEL <ArrowRight size={14} />
+                    NEXT LESSON <ArrowRight size={14} />
                   </button>
                 )}
 
@@ -556,7 +642,7 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
                       transition: 'all 0.15s ease',
                     }}
                   >
-                    <BarChart2 size={14} /> VIEW BEAT STATS
+                    <BarChart2 size={14} /> SESSION SUMMARY
                   </button>
                 )}
 
@@ -579,13 +665,13 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
                     gap: '4px',
                   }}
                 >
-                  <RefreshCw size={12} /> RETRY
+                  <RefreshCw size={12} /> PRACTICE AGAIN
                 </button>
               </div>
             </div>
           ) : (
             <div style={{ color: 'var(--text-muted)', fontStyle: 'italic', padding: '6px 0' }}>
-              Type the code without breaking the beat to execute and compile live output here.
+              Type the code above in rhythm to run the program and inspect its output here.
             </div>
           )}
         </div>
@@ -603,10 +689,12 @@ export const CodeEditorArena: React.FC<CodeEditorArenaProps> = ({
           }}
         >
           <span>
-            💡 <strong style={{ color: 'var(--neon-cyan)' }}>Key Synthesizer:</strong> Every letter, symbol, and space triggers its own tuned acoustic pitch.
+            <strong style={{ color: 'var(--neon-cyan)' }}>Melodic Typing:</strong> Every keystroke
+            advances the melody—the smoother and faster you type, the richer it sounds.
           </span>
           <span>
-            Progress: {Math.min(userInput.length, targetCode.length)} / {targetCode.length} ({progressPercent}%)
+            Progress: {Math.min(userInput.length, targetCode.length)} / {targetCode.length} (
+            {progressPercent}%)
           </span>
         </div>
       </div>
